@@ -8,18 +8,6 @@ const head: HeadConfig[] = [
     ["meta", { property: "og:image", content: `/bon-logo-thumb.png` }],
 ];
 
-// Enable analytics only in the final build on CI. Locally, it's not needed.
-if (process.env.CI) {
-    head.push([
-        "script",
-        {
-            defer: "",
-            src: "https://umami.bon-rs.com/script.js",
-            "data-website-id": "2cf84b2e-1da2-48f4-acbd-1d967a6836f6",
-        },
-    ]);
-}
-
 const srcDir = "src";
 
 // https://vitepress.dev/reference/site-config
