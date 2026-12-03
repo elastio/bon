@@ -4,16 +4,10 @@ set -euo pipefail
 
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-: "${TOOL_VERSION:=0.9.2}"
-
-# The release has only a musl binary for x86_64 and only a gnu binary for aarch64
-libc=musl
-if [[ $arch_rust == aarch64 ]]; then
-    libc=gnu
-fi
+: "${TOOL_VERSION:=0.10.1}"
 
 base_url=https://github.com/bnjbvr/cargo-machete/releases/download/v$TOOL_VERSION
-file_stem=cargo-machete-v$TOOL_VERSION-$arch_rust-unknown-linux-$libc
+file_stem=cargo-machete-v$TOOL_VERSION-$arch_rust-unknown-linux-musl
 
 download_and_decompress \
     --check-hash sha256 \
