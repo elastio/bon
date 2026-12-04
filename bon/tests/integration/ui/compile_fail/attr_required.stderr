@@ -64,13 +64,10 @@ note: required for `sut_builder::Empty` to implement `sut_builder::IsComplete`
    |
 45 |         #[derive(Builder)]
    |                  ^^^^^^^ type parameter would need to implement `sut_builder::IsComplete`
-   = help: consider manually implementing `sut_builder::IsComplete` to avoid undesired bounds caused by "imperfect derives"
-   = note: to learn more, visit <https://github.com/rust-lang/rust/issues/26925>
 note: required by a bound in `SutBuilder::<S>::build`
   --> tests/integration/ui/compile_fail/attr_required.rs:45:18
    |
 45 |         #[derive(Builder)]
    |                  ^^^^^^^ required by this bound in `SutBuilder::<S>::build`
 46 |         struct Sut {
-   |                --- required by a bound in this associated function
    = note: this error originates in the derive macro `Builder` (in Nightly builds, run with -Z macro-backtrace for more info)
