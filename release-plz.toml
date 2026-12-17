@@ -1,6 +1,6 @@
 [workspace]
 git_release_enable = false
-git_tag_enable     = false
+git_tag_enable = false
 
 # All changes are documented in a single changelog for the `bon` crate.
 changelog_update = false
@@ -9,10 +9,10 @@ changelog_update = false
 name = "bon"
 
 changelog_include = ["bon-macros"]
-changelog_path    = "website/src/changelog.md"
-changelog_update  = true
+changelog_path = "website/src/changelog.md"
+changelog_update = true
 
 git_release_enable = true
-git_release_name   = "v{{ version }}"
-git_tag_enable     = true
-git_tag_name       = "v{{ version }}"
+git_release_name = "v{{ version }}"
+git_tag_enable = true
+git_tag_name = "v{{ version }}"

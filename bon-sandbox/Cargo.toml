@@ -1,5 +1,5 @@
 [package]
-name    = "bon-sandbox"
+name = "bon-sandbox"
 version = "3.10.3"
 
 description = """
@@ -10,10 +10,10 @@ description = """
   other than linking to its docs as an example!
 """
 
-edition    = "2024"
-homepage   = "https://bon-rs.com"
-license    = "MIT OR Apache-2.0"
+edition = "2024"
+homepage = "https://bon-rs.com"
 repository = "https://github.com/elastio/bon"
+license = "MIT OR Apache-2.0"
 
 [package.metadata.docs.rs]
 all-features = true
@@ -25,15 +25,15 @@ rustdoc-args = ["--generate-link-to-definition"]
 # This crate is not platform-specific.
 targets = ["x86_64-unknown-linux-gnu"]
 
-[lints]
-workspace = true
-
 [dependencies]
-buildstructor  = "0.6"
+buildstructor = "0.6"
 derive_builder = "0.20"
-typed-builder  = "0.23"
+typed-builder = "0.23"
 
 [dependencies.bon]
-features = ["experimental-overwritable", "experimental-generics-setters"]
-path     = "../bon"
-version  = "=3.10.3"
+path = "../bon"
+version = "=3.10.3"
+features = ["experimental-generics-setters", "experimental-overwritable"]
+
+[lints]
+workspace = true
