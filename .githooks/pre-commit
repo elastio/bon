@@ -16,7 +16,7 @@ cargo fmt
 
 echo "> tombi format (all files)"
 
-tombi format
+tombi format --offline
 
 # Add back the modified/prettified files to staging
 echo "$FILES" | xargs git add

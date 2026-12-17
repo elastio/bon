@@ -257,7 +257,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: scripts/install/tombi.sh
-      - run: tombi format --check
+      - run: tombi format --offline --check
       - run: tombi lint --error-on-warnings
 
   # Check the formatting of Markdown, TS, JS, JSON, YAML files in the repository
