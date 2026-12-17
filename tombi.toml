@@ -1,0 +1,10 @@
+# Use only the catalog built into tombi, so that the formatting changes only
+# with the version of tombi.
+[schema]
+catalog.paths = ["tombi://www.schemastore.org/api/json/catalog.json"]
+
+# The Cargo of our MSRV doesn't support TOML 1.1
+[[schemas]]
+toml-version = "v1.0.0"
+path = "tombi://www.schemastore.org/cargo.json"
+include = ["**/Cargo.toml"]

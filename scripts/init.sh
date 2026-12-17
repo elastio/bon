@@ -7,7 +7,7 @@ set -euxo pipefail
 npm ci
 
 scripts/install/typos.sh
-scripts/install/taplo.sh
+scripts/install/tombi.sh
 
 # Install the pre-commit hook
 ln -sf ../../.githooks/pre-commit .git/hooks/pre-commit

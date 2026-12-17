@@ -14,9 +14,9 @@ echo "> cargo fmt (all files)"
 
 cargo fmt
 
-echo "> taplo fmt (all files)"
+echo "> tombi format (all files)"
 
-taplo fmt
+tombi format --offline
 
 # Add back the modified/prettified files to staging
 echo "$FILES" | xargs git add

@@ -4,7 +4,7 @@ set -euo pipefail
 
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-: "${TOOL_VERSION:=1.52.2}"
+: "${TOOL_VERSION:=1.53.0}"
 
 # The release has only musl binaries for Linux
 target=${triple_rust/%linux-gnu/linux-musl}
