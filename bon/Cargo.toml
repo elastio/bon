@@ -1,6 +1,6 @@
 [package]
 name = "bon"
-version.workspace = true
+version = { workspace = true }
 
 description = "Next-gen compile-time-checked builder generator, named function's arguments, and more!"
 

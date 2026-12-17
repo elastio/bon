@@ -1,6 +1,6 @@
 [package]
 name = "bon-macros"
-version.workspace = true
+version = { workspace = true }
 
 description = """
 This is a proc-macro crate that is supposed to be a private implementation
