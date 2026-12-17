@@ -1,6 +1,6 @@
 [package]
 name = "bon-sandbox"
-version = "3.10.3"
+version = { workspace = true }
 
 description = """
   Not a real crate! It's just a showcase of examples used by `bon`'s documentation
@@ -26,14 +26,13 @@ rustdoc-args = ["--generate-link-to-definition"]
 targets = ["x86_64-unknown-linux-gnu"]
 
 [dependencies]
+bon = { workspace = true, features = [
+  "experimental-generics-setters",
+  "experimental-overwritable",
+] }
 buildstructor = "0.6"
 derive_builder = "0.20"
 typed-builder = "0.23"
-
-[dependencies.bon]
-path = "../bon"
-version = "=3.10.3"
-features = ["experimental-generics-setters", "experimental-overwritable"]
 
 [lints]
 workspace = true

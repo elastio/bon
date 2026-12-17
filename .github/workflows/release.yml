@@ -1,13 +1,24 @@
+# Publishes the version of the workspace when it isn't on crates.io yet. Retry a
+# failed release with a manual run on master. The name of this file is part of
+# the trusted publishing config on crates.io.
 name: release
 
-permissions:
-  pull-requests: write
-  contents: write
-  pages: write
-  id-token: write
+permissions: {}
 
 on:
+  push:
+    branches: [master]
+    # The release PR changes the version here
+    paths: [Cargo.toml]
   workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
 
 env:
   CARGO_TERM_COLOR: always
@@ -16,21 +27,130 @@ env:
 
 jobs:
   release-rust-crates:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-26.04-arm
+    permissions:
+      contents: write
+      id-token: write
+    outputs:
+      released: ${{ steps.plan.outputs.released }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Needed to clone all the git history, which is necessary to determine
-          # the next version and build the changelog.
+          # Needed to find the commit that set the version
           fetch-depth: 0
 
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
 
-      # This is configured with trusted publishing from Github to crates.io
-      - uses: release-plz/action@9e6a522cd311cdbedafbbb111a9aa82d2f97f90b # v0.5.149
+      - id: plan
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          version=$(cargo metadata --no-deps --format-version 1 \
+            | jq -r '.packages[] | select(.name == "bon") | .version')
+
+          # Release the commit that set the version. A retry or a later push
+          # must not release newer code under the same version.
+          release_sha=$(git log -1 --format=%H -S "version = \"$version\"" -- Cargo.toml)
+          [[ -n $release_sha ]]
+          git checkout --detach "$release_sha"
+
+          # The packages without `publish = false`
+          packages=$(cargo metadata --no-deps --format-version 1 \
+            | jq -r '.packages[] | select(.publish == null) | .name')
+
+          # The `cargo package` and `cargo publish` args of the packages to publish
+          package_args=()
+          for package in $packages; do
+            status=$(
+              curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+                --user-agent 'bon release workflow (https://github.com/elastio/bon)' \
+                "https://crates.io/api/v1/crates/$package/$version"
+            )
+            case $status in
+              200) echo "$package $version is already on crates.io" ;;
+              404) package_args+=(--package "$package") ;;
+              *) echo "Unexpected HTTP status $status from crates.io for $package" >&2; exit 1 ;;
+            esac
+          done
+
+          tag="v$version"
+          release_exists=$(gh release view "$tag" > /dev/null 2>&1 && echo true || echo false)
+
+          if [[ ${#package_args[@]} == 0 && $release_exists == true ]]; then
+            echo "Version $version is already released"
+            echo "released=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Read the release notes before the publish, so that a missing
+          # changelog section stops the release before it is too late.
+          awk -v header="## [$version]" '
+            index($0, header) == 1 { found = 1; next }
+            found && /^## / { exit }
+            # Trim the blank lines around the section
+            found && /^$/ { blanks++; next }
+            found {
+              if (started) for (; blanks > 0; blanks--) print ""
+              blanks = 0; started = 1; print
+            }
+          ' website/src/changelog.md > "$RUNNER_TEMP/release-notes.md"
+
+          if [[ ! -s "$RUNNER_TEMP/release-notes.md" ]]; then
+            echo "No section for $version in website/src/changelog.md" >&2
+            exit 1
+          fi
+
+          {
+            echo "released=true"
+            echo "version=$version"
+            echo "tag=$tag"
+            echo "release-sha=$release_sha"
+            echo "release-exists=$release_exists"
+            echo "package-args=${package_args[*]}"
+          } >> "$GITHUB_OUTPUT"
+
+      # Build the packages before the crates.io token exists, because the
+      # build runs the code of the dependencies.
+      - if: steps.plan.outputs.package-args != ''
+        env:
+          PACKAGE_ARGS: ${{ steps.plan.outputs.package-args }}
+        run: |
+          read -ra args <<< "$PACKAGE_ARGS"
+          cargo package --locked "${args[@]}"
+
+      - id: crates-io-auth
+        if: steps.plan.outputs.package-args != ''
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+
+      - if: steps.plan.outputs.package-args != ''
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates-io-auth.outputs.token }}
+          PACKAGE_ARGS: ${{ steps.plan.outputs.package-args }}
+        run: |
+          read -ra args <<< "$PACKAGE_ARGS"
+          # `cargo package` verified the packages
+          cargo publish --locked --no-verify "${args[@]}"
+
+      - if: steps.plan.outputs.released == 'true' && steps.plan.outputs.release-exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.plan.outputs.tag }}
+          RELEASE_SHA: ${{ steps.plan.outputs.release-sha }}
+        run: |
+          gh release create "$TAG" \
+            --target "$RELEASE_SHA" \
+            --title "$TAG" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
 
   deploy-website:
     needs: release-rust-crates
+    # A manual run also retries a failed deploy
+    if: needs.release-rust-crates.outputs.released == 'true' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     uses: ./.github/workflows/deploy-website.yml
