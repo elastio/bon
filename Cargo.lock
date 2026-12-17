@@ -64,7 +64,7 @@ checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
 
 [[package]]
 name = "bon"
-version = "3.10.3"
+version = "3.11.0"
 dependencies = [
  "bon-macros",
  "expect-test",
@@ -75,7 +75,7 @@ dependencies = [
 
 [[package]]
 name = "bon-macros"
-version = "3.10.3"
+version = "3.11.0"
 dependencies = [
  "darling 0.24.1",
  "expect-test",
@@ -88,7 +88,7 @@ dependencies = [
 
 [[package]]
 name = "bon-sandbox"
-version = "3.10.3"
+version = "3.11.0"
 dependencies = [
  "bon",
  "buildstructor",

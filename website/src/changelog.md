@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.11.0](https://github.com/elastio/bon/compare/v3.10.3...v3.11.0) - 2026-12-17
+
+### Added
+
+- Support unit structs in `#[derive(Builder)]` ([#417](https://github.com/elastio/bon/pull/417))
+
+### Internal
+
+- Regular maintenance ([#415](https://github.com/elastio/bon/pull/415), [#418](https://github.com/elastio/bon/pull/418), [#419](https://github.com/elastio/bon/pull/419), [#420](https://github.com/elastio/bon/pull/420), [#421](https://github.com/elastio/bon/pull/421))
+
 ## [3.10.3](https://github.com/elastio/bon/compare/v3.10.2...v3.10.3) - 2026-10-23
 
 ### Fixed
